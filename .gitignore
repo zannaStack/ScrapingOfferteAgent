@@ -1,0 +1,22 @@
+# Credenziali e configurazioni locali
+config.json
+.env
+*.env
+
+# Dati di stato e log
+sent_notifications.json
+agent.log
+*.log
+
+# Python cache e virtualenv
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Editor
+.vscode/
+.idea/
+.DS_Store

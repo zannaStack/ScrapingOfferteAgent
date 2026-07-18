@@ -59,6 +59,7 @@ def save_sent_notifications(sent_urls):
     except Exception as e:
         logging.error(f"Errore durante il salvataggio delle notifiche inviate: {e}")
 
+# Integrazione API Telegram
 def send_telegram_message(token, chat_id, message):
     """Invia un messaggio formattato in Markdown a Telegram"""
     # Verifica se i parametri sono placeholder di default

@@ -1,61 +1,42 @@
-# 🤖 UniBo & Job Opportunities - Telegram Scraping Agent
+# UniBo & Job Opportunities - Telegram Scraping Agent
 
-> Agente autonomo in Python per il monitoraggio continuo di bandi universitari (UniBo), offerte di lavoro e tirocini a Bologna, con notifiche push e comandi interattivi su Telegram.
+Agente Python per monitorare bandi universitari, offerte di lavoro e tirocini a Bologna e inviare notifiche tramite Telegram.
 
----
+## Funzionalità
 
-## 🎯 Il Problema Risolto
+- Raccoglie annunci da UniBo, LinkedIn, Indeed e Lavoropiù.
+- Filtra gli annunci per parole chiave, località e data.
+- Evita le notifiche duplicate usando `sent_notifications.json`.
+- Invia notifiche e accetta comandi tramite un bot Telegram.
 
-Per uno studente universitario di Ingegneria Informatica a Bologna, consultare periodicamente molteplici portali (bandi di ateneo, LinkedIn Jobs, Indeed, agenzie locali) per tirocini e collaborazioni part-time è un processo frammentato e dispendioso.
+## Requisiti
 
-Questo agente automatizza interamente la pipeline:
-1. Effettua **scraping periodico** da sorgenti multiple;
-2. Applica **filtri euristici** per parole chiave, sede geografica (Bologna) e freschezza temporale;
-3. Previene notifiche duplicate tramite un layer di deduplicazione su file;
-4. Invia notifiche istantanee formattate su uno smartphone via **Telegram Bot**;
-5. Riceve **comandi interattivi** in chat per consultare lo stato o aggiornare i parametri.
+- Python 3.10 o successivo
+- Dipendenze elencate in `requirements.txt`
 
----
+## Installazione
 
-## 🛠️ Architettura e Stack Tecnologico
-
-- **Linguaggio**: Python 3.10+
-- **Librerie di Rete & Parsing**: `requests`, `BeautifulSoup4`
-- **Sorgenti Monitorate**:
-  - Feed RSS & portale web ufficiale **Bandi UniBo** (`bandi.unibo.it`)
-  - **LinkedIn Jobs Guest API**
-  - **Indeed Italia**
-  - **Lavoropiù**
-- **Persistenza & Deduplicazione**: JSON (`sent_notifications.json`)
-- **Logging**: Modulo nativo `logging` con output formattato su file (`agent.log`) e console con encoding UTF-8.
-
----
-
-## 🚀 Installazione e Avvio Rapido
-
-### 1. Clona il repository
 ```bash
-git clone https://github.com/zannaStack/scraping-offerte-agent.git
-cd scraping-offerte-agent
+git clone https://github.com/zannaStack/ScrapingOfferteAgent.git
+cd ScrapingOfferteAgent
+python -m venv .venv
 ```
 
-### 2. Crea un ambiente virtuale e installa le dipendenze
-```bash
-python -m venv venv
-# Su Windows:
-venv\Scripts\activate
-# Su Linux/Mac:
-source venv/bin/activate
+Attiva l'ambiente virtuale e installa le dipendenze:
 
-pip install -r requirements.txt
+```bash
+# Windows
+.venv\Scripts\activate
+
+# Linux o macOS
+source .venv/bin/activate
+
+python -m pip install -r requirements.txt
 ```
 
-### 3. Configura le credenziali Telegram
-Copia il file di configurazione di esempio:
-```bash
-copy config.example.json config.json
-```
-Apri `config.json` e inserisci il tuo **Token Telegram** (creato con [@BotFather](https://t.me/BotFather)) e la tua **Chat ID** (ottenibile tramite [@userinfobot](https://t.me/userinfobot)):
+## Configurazione
+
+Copia `config.example.json` in `config.json` e inserisci il token del bot Telegram e la chat ID. Il file `config.json` è escluso da Git.
 
 ```json
 {
@@ -74,31 +55,18 @@ Apri `config.json` e inserisci il tuo **Token Telegram** (creato con [@BotFather
 }
 ```
 
-### 4. Avvia l'Agente
+## Avvio
+
 ```bash
 python agent.py
 ```
-*(Su Windows è disponibile anche il file batch preconfigurato `run_agent.bat`).*
 
----
+Su Windows è disponibile anche `run_agent.bat`. I comandi Telegram supportati sono `/status`, `/keywords`, `/run`, `/add`, `/remove` e `/clear`.
 
-## 💬 Comandi Telegram Supportati
+## Autore
 
-L'agente implementa un listener in background con polling asincrono su Telegram:
-- `/status` — Mostra lo stato di attività dell'agente e il conteggio delle notifiche memorizzate.
-- `/keywords` — Mostra l'elenco delle parole chiave attive.
-- `/run` — Forza un ciclo immediato di scraping e controllo.
+Fabio Zanetti
 
----
+Portfolio: [fabiozanetti.it](https://www.fabiozanetti.it)
 
-## 🛡️ Sicurezza & Best Practice
-- Le credenziali del bot Telegram non vengono mai versionate: `config.json` è escluso via `.gitignore`.
-- Rispettati intervalli di polling regolari e header User-Agent per query responsabili.
-
----
-
-## 👤 Autore
-**Fabio Zanetti**  
-Studente di Ingegneria Informatica @ Università di Bologna  
-- Portfolio: [fabiozanetti.it](https://fabiozanetti-it.vercel.app)  
-- GitHub: [@zannaStack](https://github.com/zannaStack)
+GitHub: [@zannaStack](https://github.com/zannaStack)

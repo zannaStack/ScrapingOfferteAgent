@@ -8,6 +8,37 @@ from datetime import datetime, date, timedelta
 import requests
 from bs4 import BeautifulSoup
 
+
+def redact_telegram_token(value, token):
+    """Rimuove il token Telegram da un testo prima di registrarlo o inviarlo."""
+    text = str(value)
+    if token:
+        return text.replace(str(token), "[REDACTED]")
+    return text
+
+
+class TelegramTokenRedactionFilter(logging.Filter):
+    def __init__(self):
+        super().__init__()
+        self.token = None
+
+    def filter(self, record):
+        if self.token:
+            record.msg = redact_telegram_token(record.getMessage(), self.token)
+            record.args = ()
+            if record.exc_info:
+                record.exc_text = redact_telegram_token(
+                    logging.Formatter().formatException(record.exc_info),
+                    self.token,
+                )
+                record.exc_info = None
+            elif record.exc_text:
+                record.exc_text = redact_telegram_token(record.exc_text, self.token)
+        return True
+
+
+telegram_token_redaction_filter = TelegramTokenRedactionFilter()
+
 # Configura lo standard output/error per supportare caratteri unicode (es. emoji) su Windows console
 if sys.platform.startswith('win'):
     try:
@@ -26,8 +57,16 @@ logging.basicConfig(
     ]
 )
 
+for handler in logging.getLogger().handlers:
+    handler.addFilter(telegram_token_redaction_filter)
+
 # File per memorizzare le notifiche già inviate ed evitare duplicati
 NOTIFICATIONS_FILE = "sent_notifications.json"
+
+
+def set_telegram_token_for_redaction(token):
+    telegram_token_redaction_filter.token = token
+
 
 def load_config():
     """Carica la configurazione dal file config.json"""
@@ -62,6 +101,9 @@ def save_sent_notifications(sent_urls):
 # Integrazione API Telegram
 def send_telegram_message(token, chat_id, message):
     """Invia un messaggio formattato in Markdown a Telegram"""
+    set_telegram_token_for_redaction(token)
+    message = redact_telegram_token(message, token)
+
     # Verifica se i parametri sono placeholder di default
     if not token or "INSERISCI" in token or not chat_id or "INSERISCI" in chat_id:
         logging.warning("Notifica Telegram non inviata: Token o Chat ID non configurati correttamente in config.json.")
@@ -576,6 +618,7 @@ def save_config(config):
 def run_scraping_cycle(config):
     """Esegue un ciclo completo di scraping delle offerte di lavoro e invia le notifiche"""
     telegram_token = config.get("TELEGRAM_BOT_TOKEN")
+    set_telegram_token_for_redaction(telegram_token)
     telegram_chat_id = config.get("TELEGRAM_CHAT_ID")
     keywords = config.get("KEYWORDS", [])
     location = config.get("LOCATION", "Bologna")
@@ -765,6 +808,7 @@ def handle_command(text, token, chat_id, config):
 
 def listen_telegram_commands(token, chat_id, config):
     """Ciclo infinito di ascolto dei comandi Telegram tramite getUpdates"""
+    set_telegram_token_for_redaction(token)
     offset = None
     logging.info("Bot in ascolto continuo dei comandi su Telegram...")
     while True:
@@ -819,6 +863,7 @@ def main():
     # Carica la configurazione iniziale
     config = load_config()
     token = config.get("TELEGRAM_BOT_TOKEN")
+    set_telegram_token_for_redaction(token)
     chat_id = config.get("TELEGRAM_CHAT_ID")
     
     # Verifica se Telegram è correttamente configurato
